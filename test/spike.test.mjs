@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generateCorpus, classifyTruth } from "../spike/gen-corpus.mjs";
 import { score } from "../spike/eval.mjs";
-import { classifyBlocks } from "../spike/tools.mjs";
+import { classifyBlocks, compareSegmentations } from "../spike/tools.mjs";
 
 const atoms = new Map([
   ["a", { text: "", root: "a", boiler: false }],
@@ -67,4 +67,30 @@ test("segmentation: wrap and CRLF do not change sentence units; line fallback re
   const tight = "alpha line one\nbeta line two\ngamma line three\n";
   assert.equal(paragraph(tight).length, 1); // fragile: whole file is one unit
   assert.equal(paragraphWithLineFallback(tight).length, 3);
+});
+
+test("whole-paragraph containment survives mismatched layout and rejects an edited word", () => {
+  const a = "Keep all originals";
+  const b = "Audit every proposed removal";
+  const c = "List the remaining variants";
+  const extra = "Record an extra paragraph";
+  const full = { id: "full.md", text: [a, extra, b, c].join("\n\n") };
+  const small = { id: "small.md", text: ["Keep all", "originals", b, c].join("\n") };
+  const options = { segments: [paragraph, paragraphWithLineFallback, sentence], minWords: 5 };
+  const claim = (doc, opts) => compareSegmentations([full, doc], opts).verdicts.get("full.md|small.md");
+  assert.notEqual(claim(small, { ...options, wholeParagraphs: false })?.v, "collapse");
+  assert.deepEqual(claim(small, options), { v: "collapse", subset: "small.md" });
+  assert.notEqual(claim({ ...small, text: small.text.replace("every", "no") }, options)?.v, "collapse");
+});
+
+test("phrase evidence sends an edited pair to review without a second segmentation vote", () => {
+  const prose = Array.from({ length: 70 }, (_, i) => `word${i}`).join(" ");
+  const base = { id: "a.md", text: `Shared heading\n\n${prose}` };
+  const edit = { id: "b.md", text: base.text.replace("word35", "negated") };
+  const options = { segments: [paragraph] };
+  assert.equal(compareSegmentations([base, edit], { ...options, phraseReview: false }).verdicts.size, 0);
+  const verdict = compareSegmentations([edit, base], options).verdicts.get("a.md|b.md");
+  assert.equal(verdict?.v, "review");
+  assert.match(verdict.evidence.differingPhrases[0], /word35/);
+  assert.match(verdict.evidence.differingPhrases[1], /negated/);
 });

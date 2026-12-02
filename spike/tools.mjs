@@ -134,11 +134,62 @@ export function toolBlock(dir, { segment = paragraph, minWords = 0 } = {}) {
  * - collapse if ANY segmentation exactly verifies identity/ordered containment (each check is exact on
  *   its own units, so adding more segmentations can add recall but is not itself a similarity guess);
  *   conflicting directions across segmentations => review instead.
- * - otherwise review only if at least `agree` segmentations send the pair to review; type comes from
+ * - otherwise review if exact phrase overlap is strong or at least `agree` segmentations send the pair to review; type comes from
  *   the review with the highest shared-unit fraction.
  */
-export function toolMulti(dir, { segments, minWords = 60, agree = 2 } = {}) {
-  const docs = readAll(dir).map((d) => ({ id: d.id, units: segments.map((seg) => seg(d.text)) }));
+export function toolMulti(dir, options) {
+  return compareSegmentations(readAll(dir), options);
+}
+
+function containedInWholeParagraphs(small, large, minWords) {
+  const words = small.join(" ").split(" ");
+  if (words.length < minWords || !small.length || large.length < 4) return false;
+  // Each reachable offset consumes a prefix of the smaller text using complete
+  // paragraphs from the larger document. Keep the greatest block count per offset.
+  let reachable = new Map([[0, 0]]);
+  for (const block of large) {
+    const tokens = block.split(" ");
+    const next = new Map(reachable);
+    for (const [offset, count] of reachable) {
+      const end = offset + tokens.length;
+      if (end <= words.length && tokens.every((token, i) => token === words[offset + i])) {
+        next.set(end, Math.max(next.get(end) ?? 0, count + 1));
+      }
+    }
+    reachable = next;
+  }
+  const matched = reachable.get(words.length) ?? 0;
+  return matched >= 3 && matched < large.length;
+}
+
+function sharedPhraseEvidence(a, b) {
+  if (Math.min(a.size, b.size) < 30) return;
+  let shared = 0;
+  const examples = [];
+  for (const phrase of a.keys()) {
+    if (!b.has(phrase)) continue;
+    shared++;
+    if (examples.length < 3) examples.push(phrase);
+  }
+  if (shared < 30) return;
+  const coverage = [shared / a.size, shared / b.size];
+  if (Math.min(...coverage) < 0.65) return;
+  const firstDifference = (left, right) => {
+    for (const phrase of left.keys()) if (!right.has(phrase)) return phrase;
+    return null;
+  };
+  return { shared, coverage, examples, differingPhrases: [firstDifference(a, b), firstDifference(b, a)] };
+}
+
+export function compareSegmentations(records, {
+  segments, minWords = 60, agree = 2, nearBlock, relatedFraction, wholeParagraphs = true, phraseReview = true,
+} = {}) {
+  const docs = records.map(({ id, text }) => ({
+    id,
+    units: segments.map((segment) => segment(text)),
+    paragraphs: paragraph(text),
+    phrases: phraseReview ? shingles(text) : null,
+  }));
   const index = new Map();
   docs.forEach((d, i) => d.units.forEach((u) => u.forEach((b) => (index.get(b) ?? index.set(b, new Set()).get(b)).add(i))));
   const cand = new Set();
@@ -149,9 +200,15 @@ export function toolMulti(dir, { segments, minWords = 60, agree = 2 } = {}) {
   const verdicts = new Map();
   for (const c of cand) {
     const [i, j] = c.split("|").map(Number);
-    const rs = segments.map((_, k) => classifyBlocks(docs[i].units[k], docs[j].units[k], { minWords }));
+    const rs = segments.map((_, k) => classifyBlocks(docs[i].units[k], docs[j].units[k], { minWords, nearBlock, relatedFraction }));
     const key = pairKey(docs[i].id, docs[j].id);
     const collapses = rs.filter((r) => r.v === "collapse");
+    if (wholeParagraphs && !collapses.length) {
+      const a = docs[i].paragraphs;
+      const b = docs[j].paragraphs;
+      if (containedInWholeParagraphs(a, b, minWords)) collapses.push({ subsetIsA: true });
+      if (containedInWholeParagraphs(b, a, minWords)) collapses.push({ subsetIsA: false });
+    }
     if (collapses.length) {
       const dirs = new Set(collapses.filter((r) => r.subsetIsA !== undefined).map((r) => r.subsetIsA));
       if (dirs.size > 1) verdicts.set(key, { v: "review" });
@@ -166,6 +223,10 @@ export function toolMulti(dir, { segments, minWords = 60, agree = 2 } = {}) {
     if (reviews.length >= agree) {
       const best = reviews.reduce((a, b) => (b.shared > a.shared ? b : a));
       verdicts.set(key, { v: "review", type: best.type });
+    } else if (phraseReview) {
+      const [a, b] = docs[i].id < docs[j].id ? [docs[i], docs[j]] : [docs[j], docs[i]];
+      const evidence = sharedPhraseEvidence(a.phrases, b.phrases);
+      if (evidence) verdicts.set(key, { v: "review", evidence });
     }
   }
   return { verdicts, comparisons: cand.size };

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "catalog": [
+    { "purpose_id": "handoff/verification/publication", "owner_ref": "handoff/state.json" }
+  ],
+  "inputs": [
+    {
+      "kind": "session",
+      "items": [
+        {
+          "kind": "file",
+          "text": "## Shard: handoff/verification/publication\nPurpose: Verify publication\nIdea: Publish after verification\nAcceptance: The remote ref matches the committed artifact."
+        },
+        {
+          "kind": "conversation",
+          "messages": [
+            {
+              "role": "user",
+              "ideas": [
+                {
+                  "purpose_id": "handoff/verification/publication",
+                  "purpose": "Verify publication",
+                  "idea": "Publish after verification",
+                  "acceptance": "A fresh receiver can open the published artifact."
+                }
+              ]
+            },
+            {
+              "role": "assistant",
+              "ideas": [
+                {
+                  "purpose_id": "handoff/verification/lifecycle",
+                  "purpose": "Track publication and pickup independently",
+                  "idea": "Publish the receipt after Git readback and leave pickup pending.",
+                  "acceptance": "A reader can discover the artifact while pickup stays pending until a fresh receiver opens it."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
