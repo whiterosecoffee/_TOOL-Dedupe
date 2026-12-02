@@ -1,0 +1,49 @@
+{
+  "id": "_ORGANIZER_SCAN",
+  "purpose": "Inventory files and extract explicit standalone ideas from files, conversations, and sessions into a reviewable intake batch.",
+  "objectives": [
+    "Reuse extraction for byte-identical files on repeat scans",
+    "Track skipped and unreadable inputs",
+    "Feed the organizing index without modifying source material"
+  ],
+  "methods": [
+    [
+      "Incremental indexing",
+      "Hash source bytes and reuse unchanged extraction"
+    ],
+    [
+      "Structured extraction",
+      "Extract Markdown headings, JSON purpose fields, script declaration names and annotated shards"
+    ]
+  ],
+  "status": "Runnable scan and export; free-form extraction still manual",
+  "next": "Replay the scan on a bounded corpus. For Spark, obtain a trusted ED25519 fingerprint and verify Node before the isolated pilot.",
+  "artifacts": [
+    {
+      "path": "shards/scan-cli.mjs",
+      "repository": "https://github.com/whiterosecoffee/_TOOL-Dedupe",
+      "revision": "8f488823d448a4912eecadb5a7b024b61dfd1942"
+    },
+    {
+      "path": "shards/scan.mjs",
+      "repository": "https://github.com/whiterosecoffee/_TOOL-Dedupe",
+      "revision": "8f488823d448a4912eecadb5a7b024b61dfd1942"
+    },
+    {
+      "path": "shards/index.mjs",
+      "repository": "https://github.com/whiterosecoffee/_TOOL-Dedupe",
+      "revision": "8f488823d448a4912eecadb5a7b024b61dfd1942"
+    },
+    {
+      "path": "shards/README.md",
+      "repository": "https://github.com/whiterosecoffee/_TOOL-Dedupe",
+      "revision": "8f488823d448a4912eecadb5a7b024b61dfd1942"
+    },
+    {
+      "path": "test/scan.test.mjs",
+      "repository": "https://github.com/whiterosecoffee/_TOOL-Dedupe",
+      "revision": "8f488823d448a4912eecadb5a7b024b61dfd1942"
+    }
+  ],
+  "index_ref": "../../component-routes.json"
+}

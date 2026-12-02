@@ -1,0 +1,53 @@
+{
+  "id": "_TOOL_DEDUPE",
+  "purpose": "Compare overlapping text and shards so organizing can distinguish redundancy from meaningful differences.",
+  "objectives": [
+    "Verify exact duplicates and ordered containment",
+    "Surface edits and reorders with evidence",
+    "Keep candidate similarity separate from accepted purpose decisions"
+  ],
+  "methods": [
+    [
+      "Record linkage",
+      "Use similarity to propose review candidates"
+    ],
+    [
+      "Ordered text comparison",
+      "Check containment and preserve direction"
+    ],
+    [
+      "Scenario replay",
+      "Compare baseline and candidate on the same labelled inputs"
+    ]
+  ],
+  "status": "Runnable Node prototype; real independently labelled corpus and production CLI qualification pending",
+  "next": "Measure candidate misses on real text and preserve evidence for each decision. Use the 148 of 148 synthetic review targets and three false reviews as a regression checkpoint.",
+  "artifacts": [
+    {
+      "path": "package.json",
+      "repository": "https://github.com/whiterosecoffee/_TOOL-Dedupe",
+      "revision": "8f488823d448a4912eecadb5a7b024b61dfd1942"
+    },
+    {
+      "path": "src",
+      "repository": "https://github.com/whiterosecoffee/_TOOL-Dedupe",
+      "revision": "8f488823d448a4912eecadb5a7b024b61dfd1942"
+    },
+    {
+      "path": "spike",
+      "repository": "https://github.com/whiterosecoffee/_TOOL-Dedupe",
+      "revision": "8f488823d448a4912eecadb5a7b024b61dfd1942"
+    },
+    {
+      "path": "test",
+      "repository": "https://github.com/whiterosecoffee/_TOOL-Dedupe",
+      "revision": "8f488823d448a4912eecadb5a7b024b61dfd1942"
+    },
+    {
+      "path": "research",
+      "repository": "https://github.com/whiterosecoffee/_TOOL-Dedupe",
+      "revision": "8f488823d448a4912eecadb5a7b024b61dfd1942"
+    }
+  ],
+  "index_ref": "../../component-routes.json"
+}

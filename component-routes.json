@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "components": {
+    "_TOOL_DEDUPE": "_TOOLS/_TOOL_DEDUPE/state.json",
+    "_ORGANIZER_SCAN": "_TOOLS/_ORGANIZER_SCAN/state.json",
+    "_ORGANIZING": "_COMPONENTS/_ORGANIZING/state.json"
+  },
+  "relationships": [
+    {
+      "from": "_ORGANIZING",
+      "relation": "uses",
+      "to": "_TOOL_DEDUPE"
+    },
+    {
+      "from": "_ORGANIZING",
+      "relation": "uses",
+      "to": "_ORGANIZER_SCAN"
+    }
+  ],
+  "routes": [
+    {
+      "purpose": "Prior-art research and benchmark design",
+      "disposition": "supporting_reference",
+      "owner": "_TOOL_DEDUPE",
+      "ref": "https://github.com/whiterosecoffee/_TOOL-Dedupe/tree/8f488823d448a4912eecadb5a7b024b61dfd1942/research"
+    },
+    {
+      "purpose": "Prior handoff and archive interpretation",
+      "disposition": "historical_reference",
+      "ref": "https://github.com/whiterosecoffee/_TOOL-Dedupe/blob/8f488823d448a4912eecadb5a7b024b61dfd1942/HANDOFF.md"
+    },
+    {
+      "purpose": "Save and publish session components",
+      "disposition": "existing_workflow",
+      "owner": "_SAVE_SESSION_TO_REPO",
+      "registry": "https://github.com/whiterosecoffee/_PATTERNS/blob/main/Snapshot.json"
+    },
+    {
+      "purpose": "Decompose and route session work",
+      "disposition": "existing_workflow",
+      "owner": "_EXPLODE_HANDOFFS",
+      "registry": "https://github.com/whiterosecoffee/_PATTERNS/blob/main/Snapshot.json"
+    },
+    {
+      "purpose": "Spark scanner deployment",
+      "disposition": "pending_pilot",
+      "owner": "_ORGANIZER_SCAN",
+      "support": "_WORKSTATION_HANDOFF",
+      "blocker": "Trusted SSH host identity and Spark Node runtime remain unverified."
+    }
+  ]
+}
